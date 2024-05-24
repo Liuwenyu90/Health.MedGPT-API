@@ -1,11 +1,13 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import time
 from typing import Optional
+import uuid
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from apis.base_api import base_api
+from managers.common_manager import common_manager
 from models.db_models import *
 from models.database import get_db_session
 from functools import wraps
@@ -19,14 +21,59 @@ router = APIRouter(
 )
 
 
+# 账号登录
+@router.post("/login")
+async def user_login(request: Request,
+                     _db: Session = Depends(get_db_session),
+                     mobile: str = Form(None),
+                     password: str = Form(None)):
+    if mobile is None or password is None:
+        return base_api.ReturnError(msg="请输入手机号和密码")
+
+    # 根据手机号查询
+    userModel = _db.query(user_account_model).filter_by(Mobile=mobile,
+                                                        Status=1).first()
+
+    if userModel is None or userModel.Password.lower(
+    ) != common_manager.to_md5(password):
+        return base_api.ReturnError(msg="用户名或密码错误")
+
+    # 更新活跃日期
+    userModel.ActiveDate = datetime.now()
+
+    # 生成本次登录的Token
+    loginToken = f"{mobile}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{str(uuid.uuid4()).replace('-', '')}"
+
+    tokenModel = user_logintoken_model()
+    tokenModel.UserId = userModel.Id
+    tokenModel.LoginToken = loginToken
+    tokenModel.LoginDate = datetime.now()
+    tokenModel.ExpireDate = datetime.now() + timedelta(hours=4)
+    tokenModel.LoginIP = f"{request.client.host}:{request.client.port}"
+
+    _db.add(tokenModel)
+    _db.commit()
+
+    data = {
+        "Id": userModel.Id,
+        "Mobile": userModel.Mobile,
+        "NickName": userModel.NickName,
+        "HeadImg": userModel.HeadImg,
+        "AddDate": userModel.AddDate,
+        "LoginToken": tokenModel.LoginToken,
+        "ExpireDate": tokenModel.ExpireDate
+    }
+
+    return base_api.ReturnData(msg="登录成功", data=data)
+
+
 # 账号列表
 @router.api_route("/list", methods=["GET", "POST"])
 async def search_user(request: Request,
+                      _db: Session = Depends(get_db_session),
                       _login_user: Optional[dict] = Depends(
-                          base_api.get_current_user),
-                      _db: Session = Depends(get_db_session)):
-    print("***** login_user *****", _login_user)
-    
+                          base_api.get_current_user)):
+
     # 获取参数
     _form = await request.form()
     keyword = _form.get("keyword") or request.query_params.get("keyword")
@@ -64,10 +111,12 @@ async def add_user(request: Request,
 
     _user_account_model = user_account_model()
     _user_account_model.Mobile = mobile
+    _user_account_model.Password = common_manager.to_md5("123456")
+    _user_account_model.NickName = mobile
     _user_account_model.Status = 1
     _user_account_model.AddDate = datetime.now()
 
     result = _db.add(_user_account_model)
     _db.commit()
 
-    return {"result": result, "id": _user_account_model.Id}
+    return base_api.ReturnData(data=_user_account_model.to_dict())

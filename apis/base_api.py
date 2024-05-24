@@ -1,5 +1,9 @@
+from datetime import datetime
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
+
+from models.database import *
+from models.db_models import *
 
 
 class base_api:
@@ -9,9 +13,23 @@ class base_api:
     oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
     async def get_current_user(token: str = Depends(oauth2_scheme)):
-        if len(token) >= 6:
-            return {"LoginName": "15112345678", "token": token}
 
+        _db = session_maker()
+
+        _tokenModel = _db.query(user_logintoken_model).filter(
+            user_logintoken_model.LoginToken == token,
+            user_logintoken_model.ExpireDate > datetime.now()).first()
+        if _tokenModel is not None:
+
+            _accountModel = _db.query(user_account_model).filter(
+                user_account_model.Id == _tokenModel.UserId,
+                user_account_model.Status > -1).first()
+
+            if _accountModel is not None:
+                _db.close()
+                return _accountModel
+
+        _db.close()
         # 抛出一个HTTP异常
         credentials_exception = HTTPException(status_code=status.HTTP_200_OK,
                                               detail={
@@ -21,6 +39,11 @@ class base_api:
         raise credentials_exception
 
     # 返回数据
-    def ReturnData(code=20000, msg="请求成功", data=None):
+    def ReturnData(code: int = 20000, msg: str = "请求成功", data=None):
+        """返回请请求"""
+        return {"code": code, "msg": msg, "data": data}
+
+    # 返回数据
+    def ReturnError(code: int = 50000, msg: str = "请求成功", data=None):
         """返回请请求"""
         return {"code": code, "msg": msg, "data": data}

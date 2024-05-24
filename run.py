@@ -2,6 +2,7 @@ import math
 import time, datetime
 from traceback import format_exc
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
@@ -19,6 +20,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 静态文件
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # 注册路由
 # app.include_router(base_api)
