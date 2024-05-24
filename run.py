@@ -1,12 +1,13 @@
 import math
 import time, datetime
+from traceback import format_exc
 from fastapi.responses import JSONResponse
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
 
 from apis.api import user_api
-from middlewares.RequestMiddleware import add_request_middleware
+from middlewares.request_middleware import request_middleware
 
 app = FastAPI()
 
@@ -27,38 +28,33 @@ app.include_router(user_api.router)
 
 @app.get("/")
 async def root():
-    return {"code": "20000", "msg": "API启动成功"}
+    return {"code": "20000", "msg": "ok!"}
 
 
 # 添加请求中间件
-app.add_middleware(add_request_middleware)
+app.add_middleware(request_middleware)
 
 
 # 处理HTTP异常处理器
 @app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, exc: Exception):
-    print("\n******************* HTTPException ***************************",
-          datetime.datetime.now())
-    print(request.url)
-    print(exc)
-    print("*********************************************************")
-    return JSONResponse(
-        status_code=exc.status_code,
-        content=exc.detail,
-    )
+async def http_exception_handler(request: Request, ex: Exception):
+    return JSONResponse(status_code=ex.status_code, content=ex.detail)
+
 
 # 处理所有其他异常
 @app.exception_handler(Exception)
-async def all_exception_handler(request: Request, exc: Exception):
-    print("\n******************* Exception ***************************",
+async def all_exception_handler(request: Request, ex: Exception):
+    print("\n******************* Exception Begin ***************************",
           datetime.datetime.now())
-    return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={
-            "code": "50000",
-            "msg": "Internal server error"
-        },
-    )
+    print(request.url)
+    print(ex)
+    traceback_info = format_exc()
+
+    # ******** 增加日志输出 ********
+
+    print("********************* Exception End **************************")
+    data = {"code": "50000", "msg": "服务器异常：" + str(ex)}
+    return JSONResponse(status_code=status.HTTP_200_OK, content=data)
 
 
 if __name__ == '__main__':

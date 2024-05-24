@@ -2,17 +2,17 @@ import math
 import time
 
 from fastapi import Request
+from fastapi.responses import StreamingResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 
 # http请求中间件
-# async def add_request_middleware(request: Request, call_next):
-class add_request_middleware(BaseHTTPMiddleware):  
+class request_middleware(BaseHTTPMiddleware):  
     '''http请求中间件'''
     async def dispatch(self, request: Request, call_next):
         start_time = time.time()
         print(
-            "\n************************** request *******************************"
+            "\n==================================== Request ==========================================\n"
         )
         print(request.url)
         
@@ -22,9 +22,7 @@ class add_request_middleware(BaseHTTPMiddleware):
         response.headers["X-Process-Time"] = str(math.floor(process_time * 1000))
         response.headers["server"] = "yxl"
         
-        response_body = await response.body()
-        print(response_body)
         print(
-            "************************** response *******************************"
+            "\n===================================== Response ========================================\n"
         )
         return response

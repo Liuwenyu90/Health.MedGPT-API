@@ -26,7 +26,7 @@ async def search_user(request: Request,
                           base_api.get_current_user),
                       _db: Session = Depends(get_db_session)):
     print("***** login_user *****", _login_user)
-
+    a = int("11f")
     # 获取参数
     _form = await request.form()
     keyword = _form.get("keyword") or request.query_params.get("keyword")
