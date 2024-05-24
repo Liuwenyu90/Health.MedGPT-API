@@ -1,0 +1,37 @@
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL, Float
+
+Base = declarative_base() 
+
+class user_account_model(Base):
+    '''账号表'''
+    __tablename__ = 'user_account'
+
+    Id = Column(Integer, primary_key=True)
+    '''ID'''
+    Mobile = Column(String(50), nullable=False)
+    '''手机号'''
+    Password = Column(String(50), nullable=True)
+    '''密码'''
+    NickName = Column(String(50), nullable=True)
+    '''昵称'''
+    HeadImg = Column(String(500), nullable=True)
+    '''头像地址'''
+    Status = Column(Integer, nullable=False)
+    '''状态（-1：删除、0：冻结、1：正常）'''
+    AddDate = Column(DateTime, nullable=False)
+    '''添加日期'''
+    ActiveDate = Column(DateTime, nullable=True)
+    '''最后活跃日期'''
+
+    def to_dict(_self):
+        return {
+            'Id': _self.Id,
+            'Mobile': _self.Mobile,
+            'Password': _self.Password,
+            'NickName': _self.NickName,
+            'HeadImg': _self.HeadImg,
+            'Status': _self.Status,
+            'AddDate': _self.AddDate,
+            'ActiveDate': _self.ActiveDate,
+        }
