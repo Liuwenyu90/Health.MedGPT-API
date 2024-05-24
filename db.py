@@ -47,7 +47,7 @@ def Init():
         ORDER BY ORDINAL_POSITION
         """
 
-        columns = []
+        dict_items = []
         table_writer = []
         table_writer.append(
             "from sqlalchemy.ext.declarative import declarative_base")
@@ -67,7 +67,7 @@ def Init():
         for col in query_columns:
             (COLUMN_NAME, DATA_TYPE, Length, COLUMN_KEY, IS_NULLABLE,
              Comment) = col
-            columns.append(COLUMN_NAME)
+            
             print(
                 f"COLUMN: {COLUMN_NAME}, Type: {DATA_TYPE}, Length: {Length or 'N/A'}, Key: {COLUMN_KEY or 'N/A'}, Nullable: {IS_NULLABLE == 'YES'}, Comment: {Comment or 'N/A'}"
             )
@@ -99,13 +99,22 @@ def Init():
             if Comment is not None:
                 table_writer.append(f"    '''{Comment}'''")
 
+            if type == "DateTime":
+                dict_items.append(
+                    f"'{COLUMN_NAME}': _self.{COLUMN_NAME}.strftime('%Y-%m-%d %H:%M:%S') if _self.{COLUMN_NAME} is not None else None,"
+                )
+            else:
+                dict_items.append(
+                    f"'{COLUMN_NAME}': _self.{COLUMN_NAME},")
+
         table_writer.append(f"\n    def to_dict(_self):")
         table_writer.append("        return {")
-        for column in columns:
-            table_writer.append(f"            '{column}': _self.{column},")
+        for dict_item in dict_items:
+            table_writer.append(f"            {dict_item}")
         table_writer.append("        }")
 
-        with open(f'models/db_models/{table[0]}_model.py', 'w',
+        with open(f'models/db_models/{table[0]}_model.py',
+                  'w',
                   encoding='utf-8') as file:
             for content in table_writer:
                 file.write(content + "\n")

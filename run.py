@@ -1,13 +1,17 @@
+import json
 import math
 import time, datetime
-from traceback import format_exc
+from traceback import format_exc, print_exc
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
 
 from apis.api import user_api
+from managers.log_manager import log_manager
 from middlewares.request_middleware import request_middleware
 
 app = FastAPI()
@@ -22,7 +26,7 @@ app.add_middleware(
 )
 
 # 静态文件
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/files", StaticFiles(directory="static.files"), name="static")
 
 # 注册路由
 # app.include_router(base_api)
@@ -36,7 +40,7 @@ async def root():
 
 
 # 添加请求中间件
-app.add_middleware(request_middleware)
+# app.add_middleware(request_middleware)
 
 
 # 处理HTTP异常处理器
@@ -48,17 +52,18 @@ async def http_exception_handler(request: Request, ex: Exception):
 # 处理所有其他异常
 @app.exception_handler(Exception)
 async def all_exception_handler(request: Request, ex: Exception):
-    print("\n******************* Exception Begin ***************************",
-          datetime.datetime.now())
-    print(request.url)
-    print(ex)
+    # print("\n******************* Exception Begin ***************************",
+    #       datetime.datetime.now())
+    # print(request.url)
+    # print(ex)
+
+    # print("********************* Exception End **************************")
     traceback_info = format_exc()
-
-    # ******** 增加日志输出 ********
-
-    print("********************* Exception End **************************")
-    data = {"code": "50000", "msg": "服务器异常：" + str(ex)}
+    log_manager.write_error("【URL】" + str(request.url), traceback_info)
+    
+    data = {"code": "50000", "msg": "服务异常"}
     return JSONResponse(status_code=status.HTTP_200_OK, content=data)
+
 
 
 if __name__ == '__main__':

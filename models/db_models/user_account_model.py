@@ -32,6 +32,6 @@ class user_account_model(Base):
             'NickName': _self.NickName,
             'HeadImg': _self.HeadImg,
             'Status': _self.Status,
-            'AddDate': _self.AddDate,
-            'ActiveDate': _self.ActiveDate,
+            'AddDate': _self.AddDate.strftime('%Y-%m-%d %H:%M:%S') if _self.AddDate is not None else None,
+            'ActiveDate': _self.ActiveDate.strftime('%Y-%m-%d %H:%M:%S') if _self.ActiveDate is not None else None,
         }

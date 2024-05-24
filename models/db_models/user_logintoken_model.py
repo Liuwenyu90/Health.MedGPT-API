@@ -24,7 +24,7 @@ class user_logintoken_model(Base):
             'Id': _self.Id,
             'UserId': _self.UserId,
             'LoginToken': _self.LoginToken,
-            'LoginDate': _self.LoginDate,
-            'ExpireDate': _self.ExpireDate,
+            'LoginDate': _self.LoginDate.strftime('%Y-%m-%d %H:%M:%S') if _self.LoginDate is not None else None,
+            'ExpireDate': _self.ExpireDate.strftime('%Y-%m-%d %H:%M:%S') if _self.ExpireDate is not None else None,
             'LoginIP': _self.LoginIP,
         }
