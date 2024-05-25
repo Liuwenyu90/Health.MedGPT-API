@@ -4,7 +4,7 @@ from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL,
 Base = declarative_base() 
 
 class user_account_model(Base):
-    '''账号表'''
+    '''会员账号表'''
     __tablename__ = 'user_account'
 
     Id = Column(Integer, primary_key=True)

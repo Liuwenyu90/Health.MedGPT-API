@@ -7,22 +7,23 @@ from models.db_models import *
 
 
 class base_api:
-    """API"""
+    """用户端BaseAPI"""
 
-    # 权限校验,返回登录用户信息
     oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-    async def get_current_user(token: str = Depends(oauth2_scheme)):
+    # 权限校验,返回登录用户信息
+    async def get_login_user(token: str = Depends(oauth2_scheme)):
 
         _db = session_maker()
 
         _tokenModel = _db.query(user_logintoken_model).filter(
+            user_logintoken_model.AccountType == "user_account",
             user_logintoken_model.LoginToken == token,
             user_logintoken_model.ExpireDate > datetime.now()).first()
         if _tokenModel is not None:
 
             _accountModel = _db.query(user_account_model).filter(
-                user_account_model.Id == _tokenModel.UserId,
+                user_account_model.Id == _tokenModel.AccountId,
                 user_account_model.Status > -1).first()
 
             if _accountModel is not None:

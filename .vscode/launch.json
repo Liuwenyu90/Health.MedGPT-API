@@ -11,7 +11,9 @@
             "module": "uvicorn",
             "args": [
                 "run:app",
-                "--reload"
+                "--reload",
+                "--port",
+                "8001"
             ],
             "jinja": true
         }

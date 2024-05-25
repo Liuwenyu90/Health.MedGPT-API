@@ -4,11 +4,14 @@ from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL,
 Base = declarative_base() 
 
 class user_logintoken_model(Base):
+    '''账号登录token表'''
     __tablename__ = 'user_logintoken'
 
     Id = Column(Integer, primary_key=True)
     '''ID'''
-    UserId = Column(Integer, nullable=False)
+    AccountType = Column(String(50), nullable=False)
+    '''账号类型(sys_account、user_account)'''
+    AccountId = Column(Integer, nullable=False)
     '''登录账号ID'''
     LoginToken = Column(String(128), nullable=False)
     '''登录Token'''
@@ -22,7 +25,8 @@ class user_logintoken_model(Base):
     def to_dict(_self):
         return {
             'Id': _self.Id,
-            'UserId': _self.UserId,
+            'AccountType': _self.AccountType,
+            'AccountId': _self.AccountId,
             'LoginToken': _self.LoginToken,
             'LoginDate': _self.LoginDate.strftime('%Y-%m-%d %H:%M:%S') if _self.LoginDate is not None else None,
             'ExpireDate': _self.ExpireDate.strftime('%Y-%m-%d %H:%M:%S') if _self.ExpireDate is not None else None,

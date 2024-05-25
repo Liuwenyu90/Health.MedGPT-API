@@ -10,9 +10,10 @@ import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
 
-from apis.api import user_api
 from managers.log_manager import log_manager
 from middlewares.request_middleware import request_middleware
+
+from apis.sys import sys_account_api,user_api
 
 app = FastAPI()
 
@@ -31,6 +32,7 @@ app.mount("/files", StaticFiles(directory="static.files"), name="static")
 # 注册路由
 # app.include_router(base_api)
 # app.include_router(test_api)
+app.include_router(sys_account_api.router)
 app.include_router(user_api.router)
 
 
@@ -40,7 +42,7 @@ async def root():
 
 
 # 添加请求中间件
-# app.add_middleware(request_middleware)
+app.add_middleware(request_middleware)
 
 
 # 处理HTTP异常处理器
