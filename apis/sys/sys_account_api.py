@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, sta
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from apis.sys.sys_base_api import sys_base_api
+from apis.base_api import base_api
 from managers.common_manager import common_manager
 from managers.log_manager import log_manager
 from models.db_models import *
@@ -18,7 +18,8 @@ router = APIRouter(
     prefix="/sys/account",
     tags=["sys_account"],
     responses={404: {
-        "description": "not found"
+        "code": 404,
+        "msg": "错误的请求"
     }},
 )
 
@@ -30,8 +31,9 @@ async def account_login(request: Request,
                         loginName: str = Form(None, description="手机号"),
                         password: str = Form(None, description="登录密码")):
 
-    if loginName is None or password is None:
-        return sys_base_api.ReturnError(msg="请输入账号和密码")
+    if loginName is None or len(loginName.strip()) == 0 or password is None or len(
+            password.strip()) == 0:
+        return base_api.ReturnError(msg="请输入手机号和密码")
 
     # 根据账号查询
     accountModel = _db.query(sys_account_model).filter_by(LoginName=loginName,
@@ -39,7 +41,7 @@ async def account_login(request: Request,
 
     if accountModel is None or accountModel.Password.lower(
     ) != common_manager.to_md5(password):
-        return sys_base_api.ReturnError(msg="账号或密码错误")
+        return base_api.ReturnError(msg="账号或密码错误")
 
     # 更新活跃日期
     accountModel.ActiveDate = datetime.now()
@@ -69,4 +71,4 @@ async def account_login(request: Request,
         "ExpireDate": tokenModel.ExpireDate
     }
 
-    return sys_base_api.ReturnData(msg="登录成功", data=data)
+    return base_api.ReturnData(msg="登录成功", data=data)

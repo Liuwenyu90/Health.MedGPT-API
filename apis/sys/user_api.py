@@ -6,8 +6,9 @@ import uuid
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
-from apis.sys.sys_base_api import sys_base_api
+from apis.base_api import base_api
 from managers.common_manager import common_manager
 from managers.log_manager import log_manager
 from models.db_models import *
@@ -16,9 +17,10 @@ from functools import wraps
 
 router = APIRouter(
     prefix="/sys/user",
-    tags=["user"],
+    tags=["sys_user"],
     responses={404: {
-        "description": "not found"
+        "code": 404,
+        "msg": "错误的请求"
     }},
 )
 
@@ -28,7 +30,7 @@ router = APIRouter(
 async def user_list(request: Request,
                     _db: Session = Depends(get_db_session),
                     _login_account: Optional[dict] = Depends(
-                        sys_base_api.get_login_sys),
+                        base_api.get_login_sys),
                     keyword: str = Query(None),
                     pageIndex: str = Query(1),
                     pageSize: str = Query(10)):
@@ -37,8 +39,10 @@ async def user_list(request: Request,
 
     # 查询
     query = _db.query(user_account_model)
-    if keyword is not None and len(keyword) > 0:
-        query = query.filter(user_account_model.Mobile.like(f"%{keyword}%"))
+    if keyword is not None and len(keyword.strip()) > 0:
+        query = query.filter(
+            or_(user_account_model.Mobile.like(f"%{keyword}%"),
+                user_account_model.NickName.like(f"%{keyword}%")))
 
     # 排序分页
     total_count = query.count()
@@ -50,7 +54,7 @@ async def user_list(request: Request,
         "List": [data_item.to_dict() for data_item in data_list]
     }
 
-    return sys_base_api.ReturnData(data=data)
+    return base_api.ReturnData(data=data)
 
 
 # 添加用户账户
@@ -58,7 +62,7 @@ async def user_list(request: Request,
 async def add_user(request: Request,
                    _db: Session = Depends(get_db_session),
                    _login_account: Optional[dict] = Depends(
-                       sys_base_api.get_login_sys),
+                       base_api.get_login_sys),
                    mobile: str = Form(None)):
     # 参数
     _form = await request.form()
@@ -74,4 +78,4 @@ async def add_user(request: Request,
     result = _db.add(_user_account_model)
     _db.commit()
 
-    return sys_base_api.ReturnData(data=_user_account_model.to_dict())
+    return base_api.ReturnData(data=_user_account_model.to_dict())

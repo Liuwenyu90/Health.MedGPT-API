@@ -9,11 +9,16 @@ from pydantic import BaseModel
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException 
 
+from configs.config import FileConfig
 from managers.log_manager import log_manager
-from middlewares.request_middleware import request_middleware
+from runtime.exception_handler import exception_handler, http_exception_handler
+from runtime.request_middleware import request_middleware
 
-from apis.sys import sys_account_api,user_api
+from apis.sys import sys_account_api
+from apis.sys import user_api as sys_user_api
+from apis.api import user_account_api
 
 app = FastAPI()
 
@@ -27,13 +32,14 @@ app.add_middleware(
 )
 
 # 静态文件
-app.mount("/files", StaticFiles(directory="static.files"), name="static")
+app.mount(f"/{FileConfig.root_url}",
+          StaticFiles(directory=FileConfig.root_folder),
+          name="files")
 
 # 注册路由
-# app.include_router(base_api)
-# app.include_router(test_api)
 app.include_router(sys_account_api.router)
-app.include_router(user_api.router)
+app.include_router(sys_user_api.router)
+app.include_router(user_account_api.router)
 
 
 @app.get("/")
@@ -45,10 +51,9 @@ async def root():
 app.add_middleware(request_middleware)
 
 
-# 处理HTTP异常处理器
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, ex: Exception):
-    return JSONResponse(status_code=ex.status_code, content=ex.detail)
+# 添加异常处理
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(Exception, exception_handler)
 
 
 # 处理所有其他异常
@@ -62,10 +67,9 @@ async def all_exception_handler(request: Request, ex: Exception):
     # print("********************* Exception End **************************")
     traceback_info = format_exc()
     log_manager.write_error("【URL】" + str(request.url), traceback_info)
-    
+
     data = {"code": "50000", "msg": "服务异常"}
     return JSONResponse(status_code=status.HTTP_200_OK, content=data)
-
 
 
 if __name__ == '__main__':
