@@ -12,7 +12,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 from managers.log_manager import log_manager
 from middlewares.request_middleware import request_middleware
-
+# from apis.api import user_account_api
 from apis.sys import sys_account_api,user_api
 
 app = FastAPI()
@@ -33,6 +33,7 @@ app.mount("/files", StaticFiles(directory="static.files"), name="static")
 # app.include_router(base_api)
 # app.include_router(test_api)
 app.include_router(sys_account_api.router)
+# app.include_router(user_account_api.router)
 app.include_router(user_api.router)
 
 

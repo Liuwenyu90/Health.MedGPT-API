@@ -7,7 +7,7 @@ class common_manager:
     def __init__(self):
         pass
 
-    # 文本转MD5
+    # 文本转MD5哈希值
     def to_md5(content):
         '''文本转MD5'''
         md5_hasher = hashlib.md5()

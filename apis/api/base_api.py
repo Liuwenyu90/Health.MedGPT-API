@@ -1,10 +1,13 @@
+'''
+为用户端API提供一个基础结构，包括身份验证、数据库查询、以及统一的响应格式
+'''
+
 from datetime import datetime
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 
 from models.database import *
 from models.db_models import *
-
 
 class base_api:
     """用户端BaseAPI"""
@@ -21,7 +24,6 @@ class base_api:
             user_logintoken_model.LoginToken == token,
             user_logintoken_model.ExpireDate > datetime.now()).first()
         if _tokenModel is not None:
-
             _accountModel = _db.query(user_account_model).filter(
                 user_account_model.Id == _tokenModel.AccountId,
                 user_account_model.Status > -1).first()
@@ -31,7 +33,7 @@ class base_api:
                 return _accountModel
 
         _db.close()
-        # 抛出一个HTTP异常
+        # 任何步骤中未找到有效信息, 抛出一个HTTP异常
         credentials_exception = HTTPException(status_code=status.HTTP_200_OK,
                                               detail={
                                                   "code": "40100",
