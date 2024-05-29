@@ -18,6 +18,7 @@ from runtime.request_middleware import request_middleware
 
 from apis.sys import sys_account_api
 from apis.sys import user_api as sys_user_api
+from apis.sys import file_api as sys_file_api
 from apis.api import user_account_api
 
 app = FastAPI()
@@ -36,9 +37,11 @@ app.mount(f"/{FileConfig.root_url}",
           StaticFiles(directory=FileConfig.root_folder),
           name="files")
 
-# 注册路由
+# 注册admin_api路由
 app.include_router(sys_account_api.router)
 app.include_router(sys_user_api.router)
+app.include_router(sys_file_api.router)
+# 注册app_api路由
 app.include_router(user_account_api.router)
 
 
