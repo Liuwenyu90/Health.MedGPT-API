@@ -48,7 +48,8 @@ type_list = [{
 async def file_upload(
         request: Request,
         _db: Session = Depends(get_db_session),
-        _login_account: Optional[sys_account_model] = Depends(base_api.get_login_sys),
+        _login_account: Optional[sys_account_model] = Depends(
+            base_api.get_login_sys),
         file: UploadFile = File(...),
 ):
 
@@ -105,6 +106,8 @@ async def file_upload(
 
     _db.add(fileModel)
     _db.commit()
-    
 
-    return base_api.ReturnData(msg="上传成功", data=file_url)
+    host = request.url.scheme + "://" + request.url.hostname + ":" + str(
+        request.url.port) + "/"
+    _data = {"file_host": host, "file_url": file_url}
+    return base_api.ReturnData(msg="上传成功", data=_data)
