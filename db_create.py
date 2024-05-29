@@ -1,3 +1,7 @@
+'''
+自动从现有的MySQL数据库中提取表结构，并根据这些表结构生成对应的SQLAlchemy模型类文件。
+'''
+
 import os
 import mysql.connector
 from configs.config import DATABASE as _DATABASE
