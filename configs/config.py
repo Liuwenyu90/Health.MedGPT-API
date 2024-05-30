@@ -1,7 +1,7 @@
 from models.config_models import *
 
 DATABASE = db_server_model(
-    type="mysql+pymysql",      # 异步：aiomysql
+    type="mysql+pymysql",  # 异步：aiomysql
     host="localhost",
     port=3306,
     user="root",
@@ -9,3 +9,6 @@ DATABASE = db_server_model(
     database="medgpt",
 )
 """数据库连接配置"""
+
+FileConfig = file_config_model(_root_folder="static.files", _root_url="files")
+"""文件系统设置接口"""

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, sta
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from apis.sys.sys_base_api import sys_base_api
+from apis.base_api import base_api
 from managers.common_manager import common_manager
 from managers.log_manager import log_manager
 from models.db_models import *
@@ -18,37 +18,10 @@ router = APIRouter(
     prefix="/sys/account",
     tags=["sys_account"],
     responses={404: {
-        "description": "not found"
+        "code": 404,
+        "msg": "错误的请求"
     }},
 )
-
-# 用户注册
-@router.post("/register")
-async def register_user(request: Request,
-                        _db: Session = Depends(get_db_session),
-                        loginName: str = Form(...),  # 确保loginName是必需的
-                        password: str = Form(...),
-                        mobile: str = Form(...),
-                        nickName: str = Form(...)):
-    # 检查账号是否已存在
-    accountModel = _db.query(sys_account_model).filter_by(LoginName=loginName).first()
-    if accountModel:
-        return sys_base_api.ReturnError(msg="账号已存在")
-
-    # 创建新的用户账户
-    new_account = sys_account_model()
-    new_account.LoginName = loginName
-    new_account.Password = common_manager.to_md5(password)  # 确保密码被加密
-    new_account.Mobile = mobile
-    new_account.NickName = nickName
-    new_account.Status = 1  # 假设新注册的用户状态为1，即激活状态
-    new_account.AddDate = datetime.now()
-
-    _db.add(new_account)
-    _db.commit()
-
-    return sys_base_api.ReturnData(msg="注册成功", data=new_account.to_dict())
-
 
 # 账号登录
 @router.post("/login")
@@ -57,8 +30,9 @@ async def account_login(request: Request,
                         loginName: str = Form(None, description="登陆名"),
                         password: str = Form(None, description="登录密码")):
 
-    if loginName is None or password is None:
-        return sys_base_api.ReturnError(msg="请输入账号和密码")
+    if loginName is None or len(loginName.strip()) == 0 or password is None or len(
+            password.strip()) == 0:
+        return base_api.ReturnError(msg="请输入手机号和密码")
 
     # 根据账号查询
     accountModel = _db.query(sys_account_model).filter_by(LoginName=loginName,
@@ -66,7 +40,7 @@ async def account_login(request: Request,
 
     if accountModel is None or accountModel.Password.lower(
     ) != common_manager.to_md5(password):
-        return sys_base_api.ReturnError(msg="账号或密码错误")
+        return base_api.ReturnError(msg="账号或密码错误")
 
     # 更新活跃日期
     accountModel.ActiveDate = datetime.now()
@@ -96,4 +70,4 @@ async def account_login(request: Request,
         "ExpireDate": tokenModel.ExpireDate
     }
 
-    return sys_base_api.ReturnData(msg="登录成功", data=data)
+    return base_api.ReturnData(msg="登录成功", data=data)

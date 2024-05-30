@@ -25,7 +25,7 @@ class request_middleware(BaseHTTPMiddleware):
         response = await call_next(request)
 
         process_time = time.time() - start_time
-        response.headers["X-Process-Time"] = str(
+        response.headers["api-run-time"] = str(
             math.floor(process_time * 1000))
         response.headers["server"] = "yxl"
 
