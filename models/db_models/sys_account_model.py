@@ -16,9 +16,9 @@ class sys_account_model(Base):
     '''ID'''
     LoginName = Column(String(50), nullable=False)
     '''登录账号'''
-    Password = Column(String(50), nullable=True)
+    Password = Column(String(50), nullable=False)
     '''登录密码'''
-    Mobile = Column(String(50), nullable=False)
+    Mobile = Column(String(50), nullable=True)
     '''手机号'''
     NickName = Column(String(50), nullable=True)
     '''昵称'''

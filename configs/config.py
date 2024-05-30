@@ -10,5 +10,5 @@ DATABASE = db_server_model(
 )
 """数据库连接配置"""
 
-FileConfig = file_config_model(_root_folder="static.files", _root_url="files")
+FileConfig = file_config_model(root_folder="static.files", root_url="files")
 """文件系统设置接口"""

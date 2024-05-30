@@ -18,8 +18,8 @@ class db_server_model:
 class file_config_model:
     """文件设置"""
 
-    def __init__(self, _root_folder, _root_url):
-        self.root_folder = _root_folder
+    def __init__(self, root_folder, root_url):
+        self.root_folder = root_folder
         """文件根目录"""
-        self.root_url = _root_url
+        self.root_url = root_url
         """文件根路由"""
