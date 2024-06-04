@@ -9,7 +9,7 @@ from pydantic import BaseModel
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from starlette.middleware.cors import CORSMiddleware
-from starlette.exceptions import HTTPException as StarletteHTTPException 
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from configs.config import FileConfig
 from managers.log_manager import log_manager
@@ -32,10 +32,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 静态文件
+# 文件服务文件夹
 app.mount(f"/{FileConfig.root_url}",
           StaticFiles(directory=FileConfig.root_folder),
           name="files")
+# 资源文件
+app.mount(f"/assets", StaticFiles(directory="assets"), name="assets")
 
 # 注册admin_api路由
 app.include_router(sys_account_api.router)
@@ -52,7 +54,6 @@ async def root():
 
 # 添加请求中间件
 app.add_middleware(request_middleware)
-
 
 # 添加异常处理
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)

@@ -31,7 +31,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
             status_code=status.HTTP_200_OK,
             content={
                 "code": exc.status_code,
-                "msg": "错误的请求"
+                "msg": "请求异常"
             },
             headers={"Content-Type": "application/json"},
         )
