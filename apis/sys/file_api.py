@@ -110,6 +110,7 @@ async def file_upload(
     fileModel.FileType = file.content_type
     fileModel.FileName = file.filename
     fileModel.FileSize = os.path.getsize(filePath)
+    fileModel.FilePath = filePath
     fileModel.FileUrl = file_url
     fileModel.AddDate = datetime.now()
     fileModel.IsTemp = 0
