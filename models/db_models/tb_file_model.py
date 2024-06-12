@@ -4,11 +4,12 @@ from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL,
 Base = declarative_base() 
 
 class tb_file_model(Base):
+    '''文件信息表'''
     __tablename__ = 'tb_file'
 
     Id = Column(Integer, primary_key=True)
     '''ID'''
-    AccountType = Column(String(255), nullable=False)
+    AccountType = Column(String(255), nullable=True)
     '''账号类型（sys_account、user_account）'''
     AccountId = Column(Integer, nullable=False)
     '''账号ID'''
@@ -32,6 +33,7 @@ class tb_file_model(Base):
     def to_dict(_self):
         return {
             'Id': _self.Id,
+            'AccountType': _self.AccountType,
             'AccountId': _self.AccountId,
             'FileId': _self.FileId,
             'FileType': _self.FileType,

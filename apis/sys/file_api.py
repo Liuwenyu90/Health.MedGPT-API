@@ -2,7 +2,7 @@ import asyncio
 from datetime import datetime, timedelta
 import os
 import time
-from typing import Optional
+from typing import List, Optional
 import uuid
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import JSONResponse
@@ -44,15 +44,25 @@ type_list = [{
 
 
 # 上传文件
-@router.api_route("/upload", methods=["Post"])
+@router.api_route("/upload", methods=["Post"], response_model=None)
 async def file_upload(
-        request: Request,
-        _db: Session = Depends(get_db_session),
-        _login_account: Optional[sys_account_model] = Depends(
-            base_api.get_login_sys),
-        file: UploadFile = File(...),
+    request: Request,
+    _db: Session = Depends(get_db_session),
+    _login_account: Optional[sys_account_model] = Depends(
+        base_api.get_login_sys),
+    # file: UploadFile = File(...),
 ):
+    form = await request.form()  # 获取多部分表单数据
+    file: UploadFile = None
 
+    # 遍历表单中的所有项，查找文件
+    for name, value in form.items():
+        if name == "file":
+            file = value
+            break
+
+    if not file:
+        return base_api.ReturnError(msg="未选择文件")
     # 获取文件扩展名
     _extend_name = file.filename.split('.')[-1]
 
@@ -109,5 +119,5 @@ async def file_upload(
 
     host = request.url.scheme + "://" + request.url.hostname + ":" + str(
         request.url.port) + "/"
-    _data = {"file_host": host, "file_url": file_url}
+    _data = {"FileHost": host, "FilePath": file_url}
     return base_api.ReturnData(msg="上传成功", data=_data)

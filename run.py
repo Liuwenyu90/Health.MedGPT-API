@@ -3,6 +3,7 @@ import math
 import time, datetime
 from traceback import format_exc, print_exc
 from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -13,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from configs.config import FileConfig
 from managers.log_manager import log_manager
-from runtime.exception_handler import exception_handler, http_exception_handler
+from runtime.exception_handler import exception_handler, http_exception_handler, request_exception_handler
 from runtime.request_middleware import request_middleware
 
 from apis.sys import sys_account_api
@@ -56,25 +57,9 @@ async def root():
 app.add_middleware(request_middleware)
 
 # 添加异常处理
+app.add_exception_handler(RequestValidationError, request_exception_handler)
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(Exception, exception_handler)
-
-
-# 处理所有其他异常
-@app.exception_handler(Exception)
-async def all_exception_handler(request: Request, ex: Exception):
-    # print("\n******************* Exception Begin ***************************",
-    #       datetime.datetime.now())
-    # print(request.url)
-    # print(ex)
-
-    # print("********************* Exception End **************************")
-    traceback_info = format_exc()
-    log_manager.write_error("【URL】" + str(request.url), traceback_info)
-
-    data = {"code": "50000", "msg": "服务异常"}
-    return JSONResponse(status_code=status.HTTP_200_OK, content=data)
-
 
 if __name__ == '__main__':
     uvicorn.run(app, port=6061)

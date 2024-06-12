@@ -31,8 +31,9 @@ async def account_login(request: Request,
                         loginName: str = Form(None, description="手机号"),
                         password: str = Form(None, description="登录密码")):
 
-    if loginName is None or len(loginName.strip()) == 0 or password is None or len(
-            password.strip()) == 0:
+    if loginName is None or len(
+            loginName.strip()) == 0 or password is None or len(
+                password.strip()) == 0:
         return base_api.ReturnError(msg="请输入手机号和密码")
 
     # 根据账号查询
@@ -66,9 +67,94 @@ async def account_login(request: Request,
         "Mobile": accountModel.Mobile,
         "NickName": accountModel.NickName,
         "HeadImg": accountModel.HeadImg,
-        "AddDate": accountModel.AddDate,
+        "AddDate": accountModel.AddDate.strftime('%Y-%m-%d %H:%M:%S'),
         "LoginToken": tokenModel.LoginToken,
         "ExpireDate": tokenModel.ExpireDate
     }
 
     return base_api.ReturnData(msg="登录成功", data=data)
+
+
+# 修改账号信息
+@router.post("/edit")
+async def edit_account(
+        request: Request,
+        _db: Session = Depends(get_db_session),
+        _login_account: Optional[sys_account_model] = Depends(
+            base_api.get_login_sys),
+        nickName: str = Form(None, description="昵称"),
+        headImg: str = Form(None, description="头像"),
+        mobile: str = Form(None, description="手机号"),
+):
+
+    if nickName is None or len(nickName.strip()) == 0:
+        return base_api.ReturnError(msg="请输入昵称")
+    if headImg is None or len(headImg.strip()) == 0:
+        return base_api.ReturnError(msg="请上传头像")
+    if mobile is None or len(mobile.strip()) == 0:
+        return base_api.ReturnError(msg="请输入手机号")
+
+    accountModel = _db.query(sys_account_model).filter(
+        sys_account_model.Id == _login_account.Id, sys_account_model.Status
+        > -1).first()
+
+    accountModel.NickName = nickName
+    accountModel.HeadImg = headImg
+    accountModel.Mobile = mobile
+
+    _db.commit()
+
+    data = True
+
+    return base_api.ReturnData(msg="修改成功", data=data)
+
+
+# 获取登录的账号资料
+@router.api_route("/detail", methods=["Get", "Post"], response_model=None)
+async def get_sys_account(
+    request: Request,
+    _db: Session = Depends(get_db_session),
+    _login_account: Optional[sys_account_model] = Depends(
+        base_api.get_login_sys)):
+
+    _token = request.headers.get("Authorization").replace("Bearer ", "")
+
+    tokenModel = _db.query(user_logintoken_model).filter(
+        user_logintoken_model.AccountType == "sys_account",
+        user_logintoken_model.AccountId == _login_account.Id,
+        user_logintoken_model.LoginToken == _token).first()
+
+    data = {
+        "Id": _login_account.Id,
+        "LoginName": _login_account.LoginName,
+        "Mobile": _login_account.Mobile,
+        "NickName": _login_account.NickName,
+        "HeadImg": _login_account.HeadImg,
+        "AddDate": _login_account.AddDate.strftime('%Y-%m-%d %H:%M:%S'),
+        "LoginToken": tokenModel.LoginToken,
+        "ExpireDate": tokenModel.ExpireDate.strftime('%Y-%m-%d %H:%M:%S'),
+    }
+
+    return base_api.ReturnData(msg="修改成功", data=data)
+
+
+# 获取管理后台菜单
+@router.api_route("/getmenu", methods=["Get", "Post"], response_model=None)
+async def get_sys_menu(request: Request,
+                       _db: Session = Depends(get_db_session),
+                       _login_account: Optional[sys_account_model] = Depends(
+                           base_api.get_login_sys)):
+
+    menuList = _db.query(sys_menu_model).filter(
+        sys_menu_model.Status == 1).order_by(sys_menu_model.Sort.desc(),
+                                             sys_menu_model.Id.asc()).all()
+
+    data = [{
+        'MenuId': item.Id,
+        'ParentId': item.ParentId,
+        'MenuName': item.MenuName,
+        'MenuIcon': item.MenuIcon,
+        'MenuUrl': item.MenuUrl
+    } for item in menuList]
+
+    return base_api.ReturnData(data=data)

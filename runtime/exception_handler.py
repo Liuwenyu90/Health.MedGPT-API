@@ -1,13 +1,23 @@
+import datetime
 from traceback import format_exc
 from fastapi import HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from managers.log_manager import log_manager
 
 
+# 处理Request异常
+async def request_exception_handler(request: Request, exc: RequestValidationError):
+    print("**********request exception***********")
+    print(exc)
+        
+    data = {"code": "500", "msg": "请求参数错误"}
+    return JSONResponse(status_code=status.HTTP_200_OK, content=data)
+
 # 处理HTTP异常
 async def http_exception_handler(request: Request, exc: HTTPException):
-    print("**********http exception***********", exc.status_code)
+    print("**********http exception***********", exc)
     if exc.status_code == 401:
         return JSONResponse(
             status_code=status.HTTP_200_OK,
@@ -42,7 +52,7 @@ async def exception_handler(request: Request, exc: Exception):
     # print("\n******************* Exception Begin ***************************",
     #       datetime.datetime.now())
     # print(request.url)
-    # print(ex) 
+    # print(exc) 
 
     # print("********************* Exception End **************************")
     traceback_info = format_exc()
