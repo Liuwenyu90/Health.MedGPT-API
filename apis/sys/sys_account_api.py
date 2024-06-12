@@ -24,6 +24,15 @@ router = APIRouter(
 )
 
 
+@router.post("/test")
+def test(request: Request,
+        _db: Session = Depends(get_db_session),
+        _login_account: Optional[sys_account_model] = Depends(
+            base_api.get_login_sys)):
+    
+    return base_api.ReturnData(msg="test api")
+
+
 # 账号登录
 @router.post("/login")
 async def account_login(request: Request,
