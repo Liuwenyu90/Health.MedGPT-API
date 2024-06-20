@@ -75,6 +75,11 @@ async def account_login(request: Request,
     # 根据账号查询
     accountModel = _db.query(sys_account_model).filter_by(LoginName=loginName,
                                                           Status=1).first()
+    
+    # 根据手机号查询
+    if accountModel is None:
+        accountModel = _db.query(sys_account_model).filter_by(Mobile=loginName,
+                                                          Status=1).first()
 
     if accountModel is None or accountModel.Password.lower(
     ) != common_manager.to_md5(password):
