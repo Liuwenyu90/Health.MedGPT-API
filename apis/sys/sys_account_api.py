@@ -39,7 +39,7 @@ async def account_login(request: Request,
                         _db: Session = Depends(get_db_session),
                         loginName: str = Form(None, description="手机号"),
                         password: str = Form(None, description="登录密码")):
-
+    print(Session)
     if loginName is None or len(
             loginName.strip()) == 0 or password is None or len(
                 password.strip()) == 0:
@@ -172,3 +172,47 @@ async def get_sys_menu(request: Request,
     } for item in menuList]
 
     return base_api.ReturnData(data=data)
+
+
+# 修改账号密码
+@router.post("/EditPassword")
+async def edit_accountpassward(
+        request: Request,
+        _db: Session = Depends(get_db_session),
+        _login_account: Optional[sys_account_model] = Depends(
+            base_api.get_login_sys),
+        password: str = Form(None, description="原密码"),
+        newPassword: str = Form(None, description="新密码"),
+        checkNewPassword: str = Form(None, description="请再次输入密码"),
+):
+
+    if password is None or len(password.strip()) == 0:
+        return base_api.ReturnError(msg="请输入原密码")
+    
+    accountModel = _db.query(sys_account_model).filter(
+        sys_account_model.Password == _login_account.Password, sys_account_model.Status
+        > -1).first()
+    # print("*"*50)
+    # print(accountModel.Password)
+    
+    if newPassword is None or len(newPassword.strip()) == 0:
+        return base_api.ReturnError(msg="请输入新密码")
+    if checkNewPassword is None or len(checkNewPassword.strip()) == 0:
+        return base_api.ReturnError(msg="请再次输入新密码")
+    
+
+    if common_manager.to_md5(password) != accountModel.Password:
+        return base_api.ReturnError(msg="原密码输入错误")
+    if newPassword == password:
+        return base_api.ReturnError(msg="新密码不能与原密码相同")
+    if checkNewPassword != newPassword:
+        return base_api.ReturnError(msg="两次输入的新密码不一致，请确认后再输入")
+    
+    accountModel.Password = common_manager.to_md5(newPassword)
+
+    _db.commit()
+
+    data = True
+
+    return base_api.ReturnData(msg="修改密码成功", data=data)
+
