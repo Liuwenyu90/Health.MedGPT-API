@@ -192,8 +192,6 @@ async def edit_accountpassward(
     accountModel = _db.query(sys_account_model).filter(
         sys_account_model.Password == _login_account.Password, sys_account_model.Status
         > -1).first()
-    # print("*"*50)
-    # print(accountModel.Password)
     
     if newPassword is None or len(newPassword.strip()) == 0:
         return base_api.ReturnError(msg="请输入新密码")
