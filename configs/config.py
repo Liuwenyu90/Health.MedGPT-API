@@ -1,11 +1,19 @@
 from models.config_models import *
 
+# DATABASE = db_server_model(
+#     type="mysql+pymysql",  # 异步：aiomysql
+#     host="localhost",
+#     port=3308,
+#     user="root",
+#     password="123456",
+#     database="health_medgpt")
+
 DATABASE = db_server_model(
     type="mysql+pymysql",  # 异步：aiomysql
-    host="localhost",   # 192.168.4.235:13306  456789
-    port=3308,
+    host="192.168.4.235",
+    port=13306,
     user="root",
-    password="123456",
+    password="456789",
     database="health_medgpt")
 """数据库连接配置"""
 
