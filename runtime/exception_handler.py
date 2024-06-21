@@ -32,7 +32,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
             status_code=status.HTTP_200_OK,
             content={
                 "code": 404,
-                "msg": "错误的请求"
+                "msg": "错误的请求地址"
             },
             headers={"Content-Type": "application/json"},
         )

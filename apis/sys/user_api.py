@@ -17,13 +17,8 @@ from functools import wraps
 
 router = APIRouter(
     prefix="/sys/user",
-    tags=["sys_user"],
-    responses={404: {
-        "code": 404,
-        "msg": "错误的请求"
-    }},
+    tags=["sys_user"]
 )
-
 
 # 查询会员列表
 @router.api_route("/list", methods=["GET"])
