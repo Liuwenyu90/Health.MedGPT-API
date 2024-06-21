@@ -10,7 +10,7 @@ from models.db_models import llm_prompt_model as llm_prompt
 from models.database import get_db_session
 
 router = APIRouter(
-    prefix="/api/prompt",
+    prefix="/Prompt",
     tags=["Prompt管理"],
     responses={404: {
         "code": 404,
@@ -18,8 +18,8 @@ router = APIRouter(
     }},
 )
 
-# 新建接口
-@router.post("/createPrompt")
+# 新建
+@router.post("/Add")
 async def create_prompt(prompt_name: str = Form(...),
                         prompt_icon: str = Form(...),
                         prompt_intro: str = Form(...),
@@ -27,7 +27,7 @@ async def create_prompt(prompt_name: str = Form(...),
                         status: int = Form(...),
                         _db: Session = Depends(get_db_session)):
     """
-    新建 Prompt
+    添加 Prompt
     """
     prompt = llm_prompt(
         PromptName=prompt_name,
@@ -40,28 +40,25 @@ async def create_prompt(prompt_name: str = Form(...),
     )
     _db.add(prompt)
     _db.commit()
-    return base_api.ReturnData(msg="创建成功")
+    return base_api.ReturnData(msg="添加成功")
 
 # 搜索接口
-@router.get("/searchPrompt")
+@router.get("/search")
 async def search_prompts(keyword: Optional[str] = Form(None, description="搜索关键词"),
                          status: Optional[int] = Form(None, description="状态"),
                          _db: Session = Depends(get_db_session)):
     """
     根据关键词和状态搜索 Prompt
     """
-    query = _db.query(llm_prompt)
-
+    query = _db.query(llm_prompt)  
     if keyword:
         query = query.filter(
-            or_(llm_prompt.PromptName.like(f"%{keyword}%"),
+            or_(llm_prompt.PromptName.like(f"%{keyword}%"),     # 模糊搜索
                 llm_prompt.PromptIntro.like(f"%{keyword}%"))
         )
     if status is not None:
         query = query.filter(llm_prompt.Status == status)
-
     prompts = query.order_by(llm_prompt.Sort.desc(), llm_prompt.AddDate.desc()).all()
-
     if prompts:
         return base_api.ReturnData(msg="查询成功", data=[
             {
@@ -79,7 +76,7 @@ async def search_prompts(keyword: Optional[str] = Form(None, description="搜索
 
 
 # 列表接口
-@router.get("/list")
+@router.get("/List")
 async def get_prompts(page: int = Query(1, description="页码"),
                      page_size: int = Query(10, description="每页数量"),
                      _db: Session = Depends(get_db_session)):
