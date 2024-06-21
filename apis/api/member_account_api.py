@@ -92,7 +92,7 @@ async def add_member(
 # 【添加会员】（编辑）：修改用户资料（手机号、昵称）
 
 @router.post("/edit")
-async def edit_member(
+async def edit_member(request: Request,
         id: int = Form(...),
         mobile: str = Form(...),
         nickname: str = Form(...),
