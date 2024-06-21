@@ -20,11 +20,7 @@ from models.enum import AccountType
 
 router = APIRouter(
     prefix="/sys/file",
-    tags=["sys_file"],
-    responses={404: {
-        "code": 404,
-        "msg": "错误的请求"
-    }},
+    tags=["sys_file"]
 )
 
 # 文件类型：image \ audio \ video
