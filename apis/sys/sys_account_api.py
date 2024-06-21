@@ -23,43 +23,6 @@ router = APIRouter(
     }},
 )
 
-# 用户注册
-@router.post("/register")
-async def register_user(request: Request,
-                        _db: Session = Depends(get_db_session),
-                        loginName: str = Form(...),  # 确保loginName是必需的
-                        password: str = Form(...),
-                        mobile: str = Form(...),
-                        nickName: str = Form(...)):
-    # 检查账号是否已存在
-    accountModel = _db.query(sys_account_model).filter_by(LoginName=loginName).first()
-    if accountModel:
-        return sys_base_api.ReturnError(msg="账号已存在")
-
-    # 创建新的用户账户
-    new_account = sys_account_model()
-    new_account.LoginName = loginName
-    new_account.Password = common_manager.to_md5(password)  # 确保密码被加密
-    new_account.Mobile = mobile
-    new_account.NickName = nickName
-    new_account.Status = 1  # 假设新注册的用户状态为1，即激活状态
-    new_account.AddDate = datetime.now()
-
-    _db.add(new_account)
-    _db.commit()
-
-    return sys_base_api.ReturnData(msg="注册成功", data=new_account.to_dict())
-
-
-@router.post("/test")
-def test(request: Request,
-        _db: Session = Depends(get_db_session),
-        _login_account: Optional[sys_account_model] = Depends(
-            base_api.get_login_sys)):
-    
-    return base_api.ReturnData(msg="test api")
-
-
 # 账号登录
 @router.post("/login")
 async def account_login(request: Request,

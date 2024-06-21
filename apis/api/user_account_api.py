@@ -27,8 +27,7 @@ router = APIRouter(
     }},
 )
 
-
-# 账号登录
+# 账号登录  
 @router.post("/login")
 async def user_login(request: Request,
                      _db: Session = Depends(get_db_session),
@@ -81,6 +80,7 @@ async def user_login(request: Request,
 @router.post("/reg")
 async def add_user(request: Request,
                    _db: Session = Depends(get_db_session),
+                   loginName: str = Form(None),
                    mobile: str = Form(None),
                    password: str = Form(None)):
     if mobile is None or len(mobile.strip()) != 11:
@@ -104,6 +104,6 @@ async def add_user(request: Request,
     _db.commit()
 
     if accountModel.Id > 0:
-        return base_api.ReturnData(data=accountModel.to_dict())
+        return base_api.ReturnData(data=accountModel.to_dict(), msg="注册成功")
     else:
         return base_api.ReturnData(data=False, msg="")
