@@ -23,9 +23,9 @@ from models.enum import AccountType
 router = APIRouter(prefix="/sys/llm", tags=["sys_llm"])
 
 
-# 发送对话
-@router.api_route("/send", methods=["Post"], response_model=None)
-async def send(request: Request,
+# 发送kimi对话
+@router.api_route("/kimi", methods=["Post"], response_model=None)
+async def kimi(request: Request,
                _db: Session = Depends(get_db_session),
                _login_account: Optional[sys_account_model] = Depends(
                    base_api.get_login_sys, ),
