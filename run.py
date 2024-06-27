@@ -17,7 +17,7 @@ from managers.log_manager import log_manager
 from runtime.exception_handler import exception_handler, http_exception_handler, request_exception_handler
 from runtime.request_middleware import request_middleware
 
-from apis.sys import sys_account_api
+from apis.sys import llm_api, sys_account_api
 from apis.sys import user_api as sys_user_api
 from apis.sys import file_api as sys_file_api
 from apis.api import user_account_api, prompt_api
@@ -44,6 +44,7 @@ app.mount(f"/assets", StaticFiles(directory="assets"), name="assets")
 app.include_router(sys_account_api.router)
 app.include_router(sys_user_api.router)
 app.include_router(sys_file_api.router)
+app.include_router(llm_api.router)
 # 注册app_api路由
 app.include_router(user_account_api.router)
 app.include_router(prompt_api.router)
