@@ -1,10 +1,5 @@
-import os
-import sys
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL, Float
-from database import engine
 
 Base = declarative_base() 
 
@@ -37,8 +32,3 @@ class user_logintoken_model(Base):
             'ExpireDate': _self.ExpireDate.strftime('%Y-%m-%d %H:%M:%S') if _self.ExpireDate is not None else None,
             'LoginIP': _self.LoginIP,
         }
-
-if __name__ == '__main__':
-    from sqlalchemy import create_engine
-    Base.metadata.create_all(engine)
-    print('账号登录token表创建成功')

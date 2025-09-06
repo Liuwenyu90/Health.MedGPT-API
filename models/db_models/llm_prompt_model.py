@@ -9,6 +9,8 @@ class llm_prompt_model(Base):
 
     Id = Column(Integer, primary_key=True)
     '''PromptID'''
+    ModelName = Column(String(50), nullable=False)
+    '''大模型名称'''
     PromptName = Column(String(50), nullable=False)
     '''Prompt名称'''
     PromptIcon = Column(String(500), nullable=False)
@@ -27,6 +29,7 @@ class llm_prompt_model(Base):
     def to_dict(_self):
         return {
             'Id': _self.Id,
+            'ModelName': _self.ModelName,
             'PromptName': _self.PromptName,
             'PromptIcon': _self.PromptIcon,
             'PromptIntro': _self.PromptIntro,

@@ -17,10 +17,10 @@ from managers.log_manager import log_manager
 from runtime.exception_handler import exception_handler, http_exception_handler, request_exception_handler
 from runtime.request_middleware import request_middleware
 
-from apis.sys import llm_api, sys_account_api
+from apis.sys import llm_api, sys_account_api, prompt_api
 from apis.sys import user_api as sys_user_api
 from apis.sys import file_api as sys_file_api
-from apis.api import user_account_api, prompt_api
+from apis.api import user_account_api
 
 app = FastAPI()
 

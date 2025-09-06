@@ -74,6 +74,27 @@ class base_api:
             },
         )
 
+    async def get_login_token(token: str = Depends(oauth2_scheme)):
+        """权限校验，返回登录Token的信息"""
+        _db = session_maker()
+
+        token_model = _db.query(user_logintoken_model).filter(
+            user_logintoken_model.LoginToken == token,
+            user_logintoken_model.ExpireDate > datetime.now()).first()
+        if token_model is not None:
+            _db.close()  # 关闭数据库会话
+            return token_model
+
+        db.close()
+        # 如果没有找到有效的token，抛出一个HTTP异常
+        raise StarletteHTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "code": "40100",
+                "msg": "请求未授权或Token无效"
+            },
+        )
+
     # 返回数据
     def ReturnData(code: int = 200, msg: str = "请求成功", data=None):
         """返回请请求"""

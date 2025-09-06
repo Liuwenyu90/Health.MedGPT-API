@@ -4,6 +4,7 @@ from sqlalchemy import Column, Text, String, Integer, DateTime, DOUBLE, DECIMAL,
 Base = declarative_base() 
 
 class sys_menu_model(Base):
+    '''管理后台菜单表'''
     __tablename__ = 'sys_menu'
 
     Id = Column(Integer, primary_key=True)
